@@ -1,8 +1,10 @@
-// Twin Harbor II — game flow: five modes over sixteen painted worlds.
+// Twin Harbor III — game flow: seven modes over twenty-four painted worlds.
 //
 // Campaign tours every world with rising change counts, Endless deals a fresh
 // seeded picture forever, Blitz races a sixty-second clock, Daily is one
-// date-seeded picture for everyone, and Zen drops the clock entirely.
+// date-seeded picture for everyone, Zen drops the clock entirely, Marathon
+// hides all fifteen changes of a world at once, and Gauntlet shrinks the
+// clock while the change count climbs round after round.
 // Clicking either panel marks a change on both; the big counter, the timer
 // bar and the combo keep the pressure visible at a glance.
 
@@ -20,24 +22,32 @@ const toast = $("toast");
 
 export const MODES = {
   campaign: {
-    key: "1", name: "Campaign", blurb: "Tour all 16 worlds in order. "
-      + "Changes rise from 5 in the harbor to all 12 in the Moon Garden — 137 finds in one run.",
+    key: "1", name: "Campaign", blurb: "Tour all 24 worlds in order. "
+      + "Changes rise from 5 in the harbor to all 15 in the Crystal Cavern — 233 finds in one run.",
   },
   endless: {
     key: "2", name: "Endless", blurb: "A fresh seeded picture every round, "
-      + "7 changes growing to 12. The hunt never repeats and never ends.",
+      + "7 changes growing to 15. The hunt never repeats and never ends.",
   },
   blitz: {
     key: "3", name: "Blitz", blurb: "Sixty seconds a picture, one hint, "
       + "a wrong click costs 8 seconds. Clear it and the next one hides more.",
   },
   daily: {
-    key: "4", name: "Daily", blurb: "One date-seeded picture with 10 changes, "
+    key: "4", name: "Daily", blurb: "One date-seeded picture with 12 changes, "
       + "the same for everyone today, a different world tomorrow.",
   },
   zen: {
     key: "5", name: "Zen", blurb: "No clock, no penalties, hints whenever you "
-      + "want them. Just sixteen quiet worlds and 192 small secrets.",
+      + "want them. Just twenty-four quiet worlds and 360 small secrets.",
+  },
+  marathon: {
+    key: "6", name: "Marathon", blurb: "The whole pool at once: all 15 changes "
+      + "of a world hidden in one picture, six minutes, five hints.",
+  },
+  gauntlet: {
+    key: "7", name: "Gauntlet", blurb: "Round after round, changes climbing "
+      + "9 to 15 while the clock shrinks. How deep can you go?",
   },
 };
 
@@ -71,7 +81,7 @@ const state = {
 };
 
 function campaignCount(level) {
-  return Math.min(12, 5 + Math.floor(level * 0.55));
+  return Math.min(15, 5 + Math.floor(level * 0.45));
 }
 
 function roundSetup(mode, level) {
@@ -80,7 +90,7 @@ function roundSetup(mode, level) {
       time: 140 + campaignCount(level) * 12, hints: 3, seed: 4100 + level * 131 };
   }
   if (mode === "blitz") {
-    const count = Math.min(12, 6 + level);
+    const count = Math.min(15, 6 + level);
     return { world: WORLDS[(level * 5 + 3) % WORLDS.length], count,
       time: 60, hints: 1, seed: 7200 + level * 977 };
   }
@@ -88,16 +98,26 @@ function roundSetup(mode, level) {
     const today = new Date();
     const stamp = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
     const seed = hashSeed(`daily-${stamp}`);
-    return { world: WORLDS[seed % WORLDS.length], count: 10,
+    return { world: WORLDS[seed % WORLDS.length], count: 12,
       time: 240, hints: 3, seed };
   }
   if (mode === "zen") {
     const rand = rng(9000 + level * 331);
-    return { world: WORLDS[Math.floor(rand() * WORLDS.length)], count: 8,
+    return { world: WORLDS[Math.floor(rand() * WORLDS.length)], count: 10,
       time: Infinity, hints: 99, seed: 9000 + level * 331 };
   }
+  if (mode === "marathon") {
+    const rand = rng(15000 + level * 733);
+    return { world: WORLDS[Math.floor(rand() * WORLDS.length)], count: 15,
+      time: 360, hints: 5, seed: 15000 + level * 733 };
+  }
+  if (mode === "gauntlet") {
+    const count = Math.min(15, 9 + level);
+    return { world: WORLDS[(level * 7 + 5) % WORLDS.length], count,
+      time: Math.max(60, 115 - level * 8), hints: 2, seed: 21000 + level * 521 };
+  }
   const rand = rng(2600 + level * 613);
-  const count = Math.min(12, 7 + Math.floor(level / 2));
+  const count = Math.min(15, 7 + Math.floor(level / 2));
   return { world: WORLDS[Math.floor(rand() * WORLDS.length)], count,
     time: 170, hints: 3, seed: 2600 + level * 613 };
 }
@@ -147,7 +167,7 @@ function formatClock(seconds) {
 function syncHud() {
   $("mode-name").textContent =
     `${MODES[state.mode].name.toUpperCase()}${state.mode === "campaign"
-      ? ` · WORLD ${state.level + 1} OF 16` : state.level ? ` · ROUND ${state.level + 1}` : ""}`;
+      ? ` · WORLD ${state.level + 1} OF 24` : state.level ? ` · ROUND ${state.level + 1}` : ""}`;
   $("world-name").textContent = state.world.name;
   $("left-count").textContent = String(remaining());
   $("score").textContent = String(state.score);
@@ -195,9 +215,9 @@ export function showMenu() {
     <figcaption>${world.name}</figcaption></figure>`).join("");
   showOverlay(`
     <div class="card">
-      <h1>TWIN HARBOR <span>II</span></h1>
-      <p class="tagline">Two pictures, almost the same. Sixteen painted worlds,
-      192 hidden changes, five ways to hunt them.</p>
+      <h1>TWIN HARBOR <span>III</span></h1>
+      <p class="tagline">Two pictures, almost the same. Twenty-four painted worlds,
+      360 hidden changes, seven ways to hunt them.</p>
       <div class="mode-row">${cards}</div>
       <div class="world-strip">${strip}</div>
     </div>`);
@@ -241,7 +261,7 @@ function winRound() {
     : state.mode === "daily" ? "PLAY ENDLESS" : "NEXT PICTURE";
   showOverlay(`
     <div class="card">
-      <h1>${campaignDone ? "ALL 16 WORLDS CLEARED" : "PICTURE CLEARED"}</h1>
+      <h1>${campaignDone ? "ALL 24 WORLDS CLEARED" : "PICTURE CLEARED"}</h1>
       <div class="stars">${starHtml}</div>
       <p class="big-score">${state.score} points</p>
       <p class="note">${state.world.name} · ${state.changed.size} changes found ·
@@ -557,13 +577,13 @@ function poseShot(name) {
     state.world = WORLDS.find((w) => w.id === "aurora");
     state.seed = 5150;
     state.props = layoutProps(state.world, state.seed);
-    state.changed = pickChanges(state.props, 12, state.seed);
-    [...state.changed].slice(0, 5).forEach((id) => state.found.add(id));
-    state.score = 1980; state.combo = 5; state.bestCombo = 5;
+    state.changed = pickChanges(state.props, 15, state.seed);
+    [...state.changed].slice(0, 8).forEach((id) => state.found.add(id));
+    state.score = 2640; state.combo = 6; state.bestCombo = 6;
     state.timeLeft = 96; state.timeTotal = 170; state.hintsLeft = 2;
     state.frozen = true;
     syncHud();
-    showToast("5 found · 7 to go");
+    showToast("8 found · 7 to go");
     return;
   }
   if (name === "win") {
@@ -571,30 +591,30 @@ function poseShot(name) {
     state.world = WORLDS.find((w) => w.id === "reef");
     state.seed = 6160;
     state.props = layoutProps(state.world, state.seed);
-    state.changed = pickChanges(state.props, 12, state.seed);
+    state.changed = pickChanges(state.props, 15, state.seed);
     state.changed.forEach((id) => state.found.add(id));
-    state.score = 2890; state.combo = 7; state.bestCombo = 7;
+    state.score = 3640; state.combo = 8; state.bestCombo = 8;
     state.timeLeft = 74; state.timeTotal = 284; state.hintsLeft = 3;
     state.frozen = true;
     syncHud();
     winRound();
-    showToast("ALL 12 CHANGES FOUND");
+    showToast("ALL 15 CHANGES FOUND");
     return;
   }
-  // cover: Undersea Reef mid-hunt, six found, six to go, a hint ring pulsing.
-  startRound("campaign", 5);
-  state.world = WORLDS.find((w) => w.id === "reef");
-  state.seed = 4242;
+  // cover: Candy Land marathon mid-hunt, eight found, seven to go, hint ring.
+  startRound("marathon", 0);
+  state.world = WORLDS.find((w) => w.id === "candy");
+  state.seed = 2026;
   state.props = layoutProps(state.world, state.seed);
-  state.changed = pickChanges(state.props, 12, state.seed);
+  state.changed = pickChanges(state.props, 15, state.seed);
   const changedList = [...state.changed];
-  changedList.slice(0, 6).forEach((id) => state.found.add(id));
-  state.hintId = changedList[7];
-  state.score = 2600; state.combo = 5; state.bestCombo = 6;
-  state.timeLeft = 118; state.timeTotal = 284; state.hintsLeft = 3;
+  changedList.slice(0, 8).forEach((id) => state.found.add(id));
+  state.hintId = changedList[9];
+  state.score = 2860; state.combo = 6; state.bestCombo = 7;
+  state.timeLeft = 214; state.timeTotal = 360; state.hintsLeft = 4;
   state.frozen = true;
   syncHud();
-  showToast("6 found · 6 to go");
+  showToast("8 found · 7 to go");
 }
 
 const shot = new URLSearchParams(window.location.search).get("shot");

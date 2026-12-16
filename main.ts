@@ -1,4 +1,4 @@
-// Twin Harbor II, entered for the make.fun spot-the-difference bounty.
+// Twin Harbor III, entered for the make.fun spot-the-difference bounty.
 //
 // The playable game is the static site in game/ — plain HTML, CSS and ES
 // modules, drawn entirely on canvas, with no build step and no network.
@@ -44,7 +44,7 @@ if (existsSync(join(repoRoot, "screenshots"))) {
 try {
   const dossier = buildDossier(outputDir, caps);
   writeFileSync(join(outputDir, "dossier.json"), dossier);
-  console.log(`Twin Harbor II dossier written to ${join(outputDir, "dossier.json")}`);
+  console.log(`Twin Harbor III dossier written to ${join(outputDir, "dossier.json")}`);
 } catch (err) {
   if (err instanceof DossierError) {
     console.error(`buildDossier refused this entry: ${err.message}`);

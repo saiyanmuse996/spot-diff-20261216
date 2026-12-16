@@ -1,4 +1,4 @@
-# Twin Harbor II — 16 Painted Worlds, 192 Hidden Changes, 5 Modes
+# Twin Harbor III — 24 Painted Worlds, 360 Hidden Changes, 7 Modes
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/saiyanmuse996/spot-diff-20261216/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
@@ -7,29 +7,36 @@
 A spot-the-difference game about two pictures that are almost — but not
 quite — the same.
 
-**Sixteen hand-painted-by-code worlds, 192 hidden changes, five modes.**
-Each world is shown twice side by side and carries a pool of twelve
+**Twenty-four hand-painted-by-code worlds, 360 hidden changes, seven modes.**
+Each world is shown twice side by side and carries a pool of fifteen
 hand-placed differences: a harbor at dusk, an alpine village, a sakura
 shrine, a desert oasis, a rainforest waterfall, an undersea reef, a
 hilltop observatory, an aurora ice camp, a hot-air balloon valley, a
 market lane, an autumn maple town, a lighthouse coast, a bamboo grove,
-a volcano island, a winter fair, and a moon garden. Every scene is drawn
-procedurally on canvas (no image files), seeded so both panels match
-exactly except for the differences: a gull that flew off, a cable car
-recoloured, a camel's saddle striped, a treasure chest shrunk, a comet
-flipped, a campfire grown, a penguin vanished from the ice.
+a volcano island, a winter fair, a moon garden, a golden savannah with
+elephants and giraffes, a dragon keep, the grand canyon, a pirate cove,
+candy land, an orbital station, a sunny farm, and a crystal cavern.
+Every scene is drawn procedurally on canvas (no image files), seeded so
+both panels match exactly except for the differences: a gull that flew
+off, a cable car recoloured, a camel's saddle striped, a treasure chest
+shrunk, a comet flipped, a campfire grown, a penguin vanished from the
+ice, a dragon shrunk to a lizard, a lollipop gone from candy land.
 
 ## Modes
 
-- **Campaign** — tour all sixteen worlds in order, 5 changes in the
-  harbor rising to all 12 in the Moon Garden (137 changes in one run).
+- **Campaign** — tour all twenty-four worlds in order, 5 changes in the
+  harbor rising to all 15 in the Crystal Cavern (233 changes in one run).
 - **Endless** — a fresh seeded picture every round, changes growing
-  from 7 to 12; the same picture never deals twice in a row.
+  from 7 to 15; the same picture never deals twice in a row.
 - **Blitz** — 60-second rounds, one hint, a wrong click costs 8
   seconds. Each cleared round hides more changes.
-- **Daily** — one date-seeded picture with 10 changes, the same for
+- **Daily** — one date-seeded picture with 12 changes, the same for
   everyone today, a different world tomorrow.
 - **Zen** — no clock, no penalties, unlimited hints. Just the hunt.
+- **Marathon** — the whole pool at once: all 15 changes of a world
+  hidden in a single picture, six minutes on the clock, five hints.
+- **Gauntlet** — round after round with changes climbing from 9 to 15
+  while the clock shrinks from 115 to 60 seconds.
 
 ## How to play
 
@@ -50,7 +57,7 @@ flipped, a campfire grown, a penguin vanished from the ice.
 | Input | Action |
 | --- | --- |
 | Mouse click | Mark a difference in either picture, or pick a mode card |
-| 1 / 2 / 3 / 4 / 5 | Campaign / Endless / Blitz / Daily / Zen from the menu |
+| 1–7 | Campaign / Endless / Blitz / Daily / Zen / Marathon / Gauntlet from the menu |
 | Arrow keys | Move the crosshair (mirrored on the other picture) |
 | Enter / Space | Mark with the crosshair, or advance overlays |
 | H | Hint |
@@ -69,10 +76,10 @@ canvas paintings and the sound effects are synthesised with WebAudio.
 
 ## Layout
 
-- `game/src/worlds.js` — the sixteen world recipes and their 192 props
+- `game/src/worlds.js` — the twenty-four world recipes and their 360 props
 - `game/src/props.js` — one canvas painter per kind of changeable thing
 - `game/src/paint.js` — seeded scene painting, rings, hint, magnifier marks
 - `game/src/audio.js` — synthesised WebAudio effects
-- `game/src/main.js` — the five modes, scoring, input and overlays
+- `game/src/main.js` — the seven modes, scoring, input and overlays
 - `main.ts` — the hand-in entrypoint
 - `vendor/makefun-game.ts` — the kit's dossier library, unchanged
