@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Harbor II — 16 Painted Worlds, 192 Hidden Changes, 5 Modes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="brand">
+      <div id="game-title">TWIN HARBOR <span>II</span></div>
+      <div id="game-sub">16 painted worlds · 192 hidden changes · 5 modes</div>
+    </div>
+    <div id="world-label">
+      <div id="mode-name">CAMPAIGN</div>
+      <div id="world-name">Balloon Valley</div>
+    </div>
+    <div id="left-box">
+      <div id="left-count">12</div>
+      <div id="left-word">LEFT</div>
+    </div>
+    <div id="stats">
+      <div class="stat"><label>SCORE</label><b id="score">0</b></div>
+      <div class="stat"><label>COMBO</label><b id="combo">×1</b></div>
+      <div class="stat"><label>TIME</label><b id="clock">3:00</b></div>
+      <div class="stat"><label>HINTS</label><b id="hints">3</b></div>
+    </div>
+    <div id="hud-buttons">
+      <button id="btn-hint" type="button">HINT&nbsp;H</button>
+      <button id="btn-pause" type="button">PAUSE&nbsp;P</button>
+      <button id="btn-menu" type="button">MENU</button>
+    </div>
+  </header>
+  <div id="timer-track"><div id="timer-fill"></div></div>
+  <main id="stage">
+    <figure class="panel" id="panel-left">
+      <canvas id="canvas-left" width="640" height="480"></canvas>
+      <figcaption>ORIGINAL</figcaption>
+    </figure>
+    <div id="versus">VS</div>
+    <figure class="panel" id="panel-right">
+      <canvas id="canvas-right" width="640" height="480"></canvas>
+      <figcaption>CHANGED</figcaption>
+    </figure>
+    <div id="toast"></div>
+    <section id="overlay"></section>
+  </main>
+  <footer id="help">
+    Click a change in <b>either</b> picture · wrong click costs time and breaks combo ·
+    <b>H</b> hint · <b>arrows + Enter</b> keyboard hunt · <b>P</b> pause · <b>R</b> restart ·
+    hover for the magnifier
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
