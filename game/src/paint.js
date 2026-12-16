@@ -366,6 +366,43 @@ function paintPropVariant(ctx, prop, changed) {
   }
 }
 
+// A seeded detail layer so every scene rewards studying: distant specks in
+// the sky band, texture strokes on the ground, and a scatter of tiny accent
+// glints. Painted from the same seed on both panels, so it never differs.
+function paintDetailLayer(ctx, world, rand) {
+  ctx.save();
+  for (let i = 0; i < 110; i++) {
+    const x = rand() * WORLD_W;
+    const y = rand() * WORLD_H * 0.62;
+    const r = 0.8 + rand() * 2.2;
+    ctx.globalAlpha = 0.10 + rand() * 0.30;
+    ctx.fillStyle = rand() > 0.5 ? "#ffffff" : world.accent;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.lineCap = "round";
+  for (let i = 0; i < 130; i++) {
+    const x = rand() * WORLD_W;
+    const y = WORLD_H * 0.66 + rand() * WORLD_H * 0.32;
+    const h = 5 + rand() * 11;
+    const lean = (rand() - 0.5) * 7;
+    ctx.globalAlpha = 0.14 + rand() * 0.30;
+    ctx.strokeStyle = rand() > 0.45 ? world.accent : "#10233a";
+    ctx.lineWidth = 1.4 + rand() * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + lean * 0.4, y - h * 0.6, x + lean, y - h);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = rand() * WORLD_W;
+    const y = WORLD_H * 0.55 + rand() * WORLD_H * 0.42;
+    ctx.globalAlpha = 0.35 + rand() * 0.45;
+    ctx.fillStyle = world.accent;
+    ctx.beginPath(); ctx.arc(x, y, 1.6 + rand() * 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Paint one panel. `changedIds` is null for the original, or the set of prop
 // ids that differ in the changed panel.
 export function paintScene(ctx, world, seed, props, changedIds, tick = 0) {
@@ -374,6 +411,7 @@ export function paintScene(ctx, world, seed, props, changedIds, tick = 0) {
   paintFar(ctx, world, rand);
   paintBand(ctx, world, rand);
   paintGround(ctx, world, rand);
+  paintDetailLayer(ctx, world, rng(seed ^ hashSeed(world.id) ^ 0xd37a));
   const ordered = [...props].sort((a, b) => a.y - b.y);
   for (const prop of ordered) {
     paintPropVariant(ctx, prop, changedIds ? changedIds.has(prop.id) : false);
@@ -390,17 +428,17 @@ export function paintScene(ctx, world, seed, props, changedIds, tick = 0) {
 
 // The satisfying ring stamped on a found difference, on both panels.
 export function paintFoundRing(ctx, prop, pulse = 0) {
-  const r = prop.size * 0.72 + 7 + pulse * 4;
+  const r = prop.size * 0.56 + 5 + pulse * 3;
   ctx.save();
   ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,211,92,.95)";
-  ctx.lineWidth = 5;
-  ctx.shadowColor = "rgba(255,180,60,.9)";
-  ctx.shadowBlur = 13;
+  ctx.strokeStyle = "rgba(62,224,111,.97)";
+  ctx.lineWidth = 4.6;
+  ctx.shadowColor = "rgba(30,160,80,.85)";
+  ctx.shadowBlur = 9;
   ctx.stroke();
   ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = "#fff6df";
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = "rgba(240,255,244,.9)";
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   const bx = prop.x + r * 0.72;
   const by = prop.y - r * 0.72;

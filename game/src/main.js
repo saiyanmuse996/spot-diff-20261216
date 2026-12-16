@@ -558,12 +558,12 @@ function poseShot(name) {
     state.seed = 5150;
     state.props = layoutProps(state.world, state.seed);
     state.changed = pickChanges(state.props, 12, state.seed);
-    [...state.changed].slice(0, 4).forEach((id) => state.found.add(id));
-    state.score = 1625; state.combo = 4; state.bestCombo = 4;
+    [...state.changed].slice(0, 5).forEach((id) => state.found.add(id));
+    state.score = 1980; state.combo = 5; state.bestCombo = 5;
     state.timeLeft = 96; state.timeTotal = 170; state.hintsLeft = 2;
     state.frozen = true;
     syncHud();
-    showToast("4 found · 8 to go");
+    showToast("5 found · 7 to go");
     return;
   }
   if (name === "win") {
@@ -581,19 +581,20 @@ function poseShot(name) {
     showToast("ALL 12 CHANGES FOUND");
     return;
   }
-  // cover: Balloon Valley, three found, nine to go, a hint ring pulsing.
-  startRound("campaign", 8);
+  // cover: Undersea Reef mid-hunt, six found, six to go, a hint ring pulsing.
+  startRound("campaign", 5);
+  state.world = WORLDS.find((w) => w.id === "reef");
   state.seed = 4242;
   state.props = layoutProps(state.world, state.seed);
   state.changed = pickChanges(state.props, 12, state.seed);
   const changedList = [...state.changed];
-  changedList.slice(0, 3).forEach((id) => state.found.add(id));
-  state.hintId = changedList[4];
-  state.score = 1450; state.combo = 3; state.bestCombo = 3;
-  state.timeLeft = 134; state.timeTotal = 284; state.hintsLeft = 2;
+  changedList.slice(0, 6).forEach((id) => state.found.add(id));
+  state.hintId = changedList[7];
+  state.score = 2600; state.combo = 5; state.bestCombo = 6;
+  state.timeLeft = 118; state.timeTotal = 284; state.hintsLeft = 3;
   state.frozen = true;
   syncHud();
-  showToast("3 found · 9 to go");
+  showToast("6 found · 6 to go");
 }
 
 const shot = new URLSearchParams(window.location.search).get("shot");
