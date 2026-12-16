@@ -403,17 +403,125 @@ function paintDetailLayer(ctx, world, rand) {
   ctx.restore();
 }
 
+// Diagonal light shafts for the deep and dusk worlds: god-rays through
+// reef water, aurora glow spilling down, harbor light over the bay. Same
+// seed on both panels, so the light itself is never a difference.
+function paintLightShafts(ctx, world, rand) {
+  const deep = ["reef", "aurora", "observatory", "harbor", "lighthouse",
+    "bamboo", "rainforest"];
+  if (!deep.includes(world.id)) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 6; i++) {
+    const x = 40 + rand() * (WORLD_W - 80);
+    const w = 26 + rand() * 58;
+    const lean = 90 + rand() * 70;
+    const beam = ctx.createLinearGradient(x, 0, x + lean, WORLD_H * 0.78);
+    const tint = world.id === "aurora" ? "110,242,192" : "255,236,170";
+    beam.addColorStop(0, `rgba(${tint},${0.13 + rand() * 0.1})`);
+    beam.addColorStop(1, `rgba(${tint},0)`);
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, -10);
+    ctx.lineTo(x + w / 2, -10);
+    ctx.lineTo(x + lean + w * 0.9, WORLD_H * 0.78);
+    ctx.lineTo(x + lean - w * 0.9, WORLD_H * 0.78);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Distant life in the upper picture: a loose school of fish silhouettes in
+// the water worlds, far birds everywhere else. Small, soft and identical in
+// both panels — depth for the eye, never a hidden change.
+function paintDistantLife(ctx, world, rand) {
+  const watery = ["reef", "harbor", "lighthouse", "sakura"].includes(world.id);
+  ctx.save();
+  for (let i = 0; i < 14; i++) {
+    const x = 30 + rand() * (WORLD_W - 60);
+    const y = 46 + rand() * 190;
+    const s = 5 + rand() * 8;
+    ctx.globalAlpha = 0.16 + rand() * 0.2;
+    if (watery) {
+      ctx.fillStyle = world.id === "reef" ? "#bfeaff" : "#10344d";
+      ctx.beginPath();
+      ctx.ellipse(x, y, s, s * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - s, y);
+      ctx.lineTo(x - s * 1.7, y - s * 0.55);
+      ctx.lineTo(x - s * 1.7, y + s * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "#1d2c3d";
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - s, y);
+      ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.7, x, y);
+      ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.7, x + s, y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// A soft foreground frame along the bottom corners — kelp and rock in the
+// reef, dark grass and stone elsewhere — so each panel reads as a place
+// with depth instead of a flat backdrop. Kept to the edges, under the
+// props, and identical in both panels.
+function paintForegroundFrame(ctx, world, rand) {
+  const tones = {
+    reef: "rgba(6,58,74,.55)", aurora: "rgba(38,64,88,.5)",
+    observatory: "rgba(16,22,48,.55)", harbor: "rgba(10,42,64,.5)",
+    lighthouse: "rgba(12,44,66,.5)",
+  };
+  ctx.save();
+  ctx.fillStyle = tones[world.id] || "rgba(22,52,34,.42)";
+  for (const side of [0, 1]) {
+    for (let i = 0; i < 9; i++) {
+      const inset = rand() * 86;
+      const x = side ? WORLD_W - inset : inset;
+      const h = 34 + rand() * 74;
+      const sway = (rand() - 0.5) * 30 + (side ? -12 : 12);
+      ctx.beginPath();
+      ctx.moveTo(x - 5, WORLD_H + 4);
+      ctx.quadraticCurveTo(x - 3, WORLD_H - h * 0.6, x + sway, WORLD_H - h);
+      ctx.quadraticCurveTo(x + 4, WORLD_H - h * 0.55, x + 6, WORLD_H + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.ellipse(side ? WORLD_W - 26 : 26, WORLD_H + 6, 88, 34, 0, Math.PI, 0);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Paint one panel. `changedIds` is null for the original, or the set of prop
 // ids that differ in the changed panel.
 export function paintScene(ctx, world, seed, props, changedIds, tick = 0) {
   const rand = rng(seed ^ hashSeed(world.id) ^ 0x51ab);
   paintSky(ctx, world, rand);
+  paintLightShafts(ctx, world, rng(seed ^ hashSeed(world.id) ^ 0x1a17));
+  paintDistantLife(ctx, world, rng(seed ^ hashSeed(world.id) ^ 0xb12d));
   paintFar(ctx, world, rand);
   paintBand(ctx, world, rand);
   paintGround(ctx, world, rand);
   paintDetailLayer(ctx, world, rng(seed ^ hashSeed(world.id) ^ 0xd37a));
+  paintForegroundFrame(ctx, world, rng(seed ^ hashSeed(world.id) ^ 0xf04e));
   const ordered = [...props].sort((a, b) => a.y - b.y);
   for (const prop of ordered) {
+    // A soft contact shadow grounds every prop in the picture.
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(prop.x, prop.y + prop.size * 0.44,
+      prop.size * 0.42, prop.size * 0.13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(8,24,38,.22)";
+    ctx.fill();
+    ctx.restore();
     paintPropVariant(ctx, prop, changedIds ? changedIds.has(prop.id) : false);
   }
   paintWeather(ctx, world, rng(seed ^ 0x77), tick);
@@ -426,15 +534,21 @@ export function paintScene(ctx, world, seed, props, changedIds, tick = 0) {
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 }
 
-// The satisfying ring stamped on a found difference, on both panels.
+// The satisfying ring stamped on a found difference, on both panels: a
+// tight green ring hugging the prop, a fine gold inner line, and a check
+// badge — clear at a glance without swallowing its neighbours.
 export function paintFoundRing(ctx, prop, pulse = 0) {
-  const r = prop.size * 0.56 + 5 + pulse * 3;
+  const r = prop.size * 0.5 + 4 + pulse * 2.4;
   ctx.save();
   ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(62,224,111,.97)";
-  ctx.lineWidth = 4.6;
+  ctx.lineWidth = 4.4;
   ctx.shadowColor = "rgba(30,160,80,.85)";
   ctx.shadowBlur = 9;
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(prop.x, prop.y, r - 4.6, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,211,92,.75)";
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(240,255,244,.9)";
@@ -442,7 +556,7 @@ export function paintFoundRing(ctx, prop, pulse = 0) {
   ctx.stroke();
   const bx = prop.x + r * 0.72;
   const by = prop.y - r * 0.72;
-  ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2);
   ctx.fillStyle = "#57d977";
   ctx.fill();
   ctx.strokeStyle = "#fff";
@@ -459,14 +573,22 @@ export function paintFoundRing(ctx, prop, pulse = 0) {
   ctx.restore();
 }
 
+// The hint ring is gold on a dark under-stroke: it has to read instantly
+// over deep reef water and pale snow alike, where a blue ring vanished.
 export function paintHintRing(ctx, prop, tick) {
-  const r = prop.size * 0.8 + 10 + Math.sin(tick / 130) * 6;
+  const r = prop.size * 0.72 + 9 + Math.sin(tick / 130) * 5;
   ctx.save();
-  ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(143,208,255,.95)";
-  ctx.lineWidth = 4;
-  ctx.setLineDash([10, 8]);
+  ctx.setLineDash([11, 8]);
   ctx.lineDashOffset = -tick / 24;
+  ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(40,26,4,.85)";
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(prop.x, prop.y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,211,92,.98)";
+  ctx.lineWidth = 4;
+  ctx.shadowColor = "rgba(255,180,60,.8)";
+  ctx.shadowBlur = 8;
   ctx.stroke();
   ctx.restore();
 }

@@ -1,4 +1,4 @@
-# Twin Harbor III — 24 Painted Worlds, 360 Hidden Changes, 7 Modes
+# Twin Harbor IV — 24 Painted Worlds, 360 Hidden Changes, 7 Modes
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/saiyanmuse996/spot-diff-20261216/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
@@ -41,13 +41,20 @@ ice, a dragon shrunk to a lizard, a lollipop gone from candy land.
 ## How to play
 
 - Click a difference in **either** picture. Found differences get a
-  glowing ring and a green check on both panels, a burst of sparkles,
-  a score floater, and the big gold counter shows how many remain.
+  tight glowing green ring with a gold inner line and a check badge on
+  both panels, a burst of sparkles, a score floater, and the big gold
+  counter shows how many remain — with the found tally right under it.
+- Every picture is painted in layers: light shafts through reef water
+  and aurora sky, distant fish and birds, a foreground frame of kelp or
+  grass along the bottom corners, contact shadows under every prop, and
+  a seeded detail scatter — identical in both panels, so the only
+  differences are the changes you are hunting.
 - A wrong click costs time (5 seconds, 8 in Blitz, none in Zen) and
   breaks your combo. Quick consecutive finds build a streak bonus,
   shown live in the header.
-- Hints (H key or the HINT button) pulse a dashed ring around one
-  hidden change, at a cost of 150 points each.
+- Hints (H key or the HINT button) pulse a gold dashed ring around one
+  hidden change — readable over deep water and pale snow alike — at a
+  cost of 150 points each.
 - Hovering shows a magnifier lens, mirrored faintly on the other
   panel. Clearing a picture banks a time bonus and earns up to
   three stars.

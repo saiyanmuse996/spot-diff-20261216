@@ -1,4 +1,4 @@
-// The twenty-four painted worlds of Twin Harbor III.
+// The twenty-four painted worlds of Twin Harbor IV.
 //
 // Every world is a recipe, not a picture: a sky, a far silhouette, a middle
 // band of buildings or trees, a ground, and fifteen named props. Each prop is
